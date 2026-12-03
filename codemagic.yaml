@@ -1,0 +1,29 @@
+workflows:
+  build-trashphone-ipa:
+    name: Build Trash Phone IPA
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build unsigned iOS app
+        script: |
+          xcodebuild \
+            -project TrashPhone.xcodeproj \
+            -scheme TrashPhone \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/TrashPhone.app Payload/
+          zip -r TrashPhone.ipa Payload
+    artifacts:
+      - TrashPhone.ipa
